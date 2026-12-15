@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local JDK downloads
+/jdk17/
+/jdk17.zip
+
