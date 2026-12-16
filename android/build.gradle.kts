@@ -5,15 +5,12 @@ allprojects {
     }
 }
 
-val newBuildDir: Directory =
-    rootProject.layout.buildDirectory
-        .dir("../../build")
-        .get()
-rootProject.layout.buildDirectory.value(newBuildDir)
+val newBuildDir = file("C:/temp/medialert_senior_build")
+rootProject.layout.buildDirectory.set(newBuildDir)
 
 subprojects {
-    val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
-    project.layout.buildDirectory.value(newSubprojectBuildDir)
+    val subName = project.name
+    project.layout.buildDirectory.set(file("C:/temp/medialert_senior_build/$subName"))
 }
 subprojects {
     project.evaluationDependsOn(":app")
