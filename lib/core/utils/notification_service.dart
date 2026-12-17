@@ -52,6 +52,21 @@ class NotificationService {
     _isInitialized = true;
   }
 
+  Future<void> requestPermissions() async {
+    try {
+      await init();
+      final androidPlugin = _localNotifications
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      
+      if (androidPlugin != null) {
+        await androidPlugin.requestNotificationsPermission();
+        await androidPlugin.requestExactAlarmsPermission();
+      }
+    } catch (e) {
+      debugPrint('Error requesting permissions: $e');
+    }
+  }
+
   Future<void> scheduleAlarm({
     required int id,
     required String title,
@@ -60,6 +75,7 @@ class NotificationService {
   }) async {
     try {
       await init();
+      await requestPermissions();
 
       if (scheduledDate.isBefore(DateTime.now())) {
         debugPrint('Scheduled date is in the past: $scheduledDate');
