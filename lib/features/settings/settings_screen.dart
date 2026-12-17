@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/notification_service.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../data/health_data_controller.dart';
 
@@ -186,6 +187,23 @@ class SettingsScreen extends ConsumerWidget {
                       const Spacer(),
                       Icon(Icons.volume_up, color: colors.textBody),
                     ],
+                  ),
+                  const SizedBox(height: 16),
+                  SecondaryButton(
+                    label: '🔊 Probar alarma inmediata (en 5s)',
+                    onPressed: () async {
+                      await ref.read(notificationServiceProvider).testImmediateAlarm(
+                        title: 'Prueba de alarma',
+                        body: '¡La alarma está sonando correctamente!',
+                      );
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Alarma programada en 5 segundos. ¡Sal de la app o bloquea el teléfono para probar!'),
+                          ),
+                        );
+                      }
+                    },
                   ),
                 ],
               ),

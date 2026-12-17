@@ -113,6 +113,19 @@ class NotificationService {
     }
   }
 
+  Future<void> testImmediateAlarm({
+    required String title,
+    required String body,
+  }) async {
+    final testTime = DateTime.now().add(const Duration(seconds: 5));
+    await scheduleAlarm(
+      id: 999999,
+      title: title,
+      body: body,
+      scheduledDate: testTime,
+    );
+  }
+
   Future<void> cancelAlarm(int id) async {
     try {
       await init();
