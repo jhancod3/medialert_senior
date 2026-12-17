@@ -310,4 +310,156 @@ class AppTheme {
       ),
     );
   }
+
+  static ThemeData buildDark({bool highContrast = false}) {
+    final strong = Colors.white;
+    final body = const Color(0xFFD1D5DB);
+    final background = const Color(0xFF0F172A);
+    final surface = const Color(0xFF1E293B);
+    final border = const Color(0xFF334155);
+    final primary = const Color(0xFF2DD4BF);
+
+    final scheme = ColorScheme.fromSeed(seedColor: primary, brightness: Brightness.dark).copyWith(
+      primary: primary,
+      onPrimary: Colors.black,
+      surface: surface,
+      onSurface: strong,
+      outline: border,
+    );
+
+    final textTheme = _textTheme(strong, body);
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: background,
+      textTheme: textTheme,
+      extensions: [
+        MediColors(
+          surface: surface,
+          textStrong: strong,
+          textBody: body,
+          border: border,
+          success: const Color(0xFF34D399),
+          successSoft: const Color(0xFF064E3B),
+          danger: const Color(0xFFF87171),
+          dangerSoft: const Color(0xFF7F1D1D),
+          warning: const Color(0xFFFBBF24),
+          warningSoft: const Color(0xFF78350F),
+          warningText: const Color(0xFFFDE68A),
+        ),
+      ],
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 18,
+        ),
+        labelStyle: TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: body,
+        ),
+        floatingLabelStyle: TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: primary,
+        ),
+        hintStyle: TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 18,
+          color: body.withValues(alpha: 0.7),
+        ),
+        helperStyle: TextStyle(fontFamily: 'Nunito', fontSize: 15, color: body),
+        errorStyle: TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: AppColors.danger,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: primary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.danger),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.danger, width: 2),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: Colors.black,
+          minimumSize: const Size.fromHeight(AppSpacing.touchTarget),
+          textStyle: textTheme.labelLarge?.copyWith(color: Colors.black),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primary,
+          minimumSize: const Size.fromHeight(AppSpacing.touchTarget),
+          textStyle: textTheme.labelLarge?.copyWith(color: primary),
+          side: BorderSide(color: primary, width: 2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 84,
+        backgroundColor: surface,
+        indicatorColor: primary.withValues(alpha: 0.2),
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: 'Nunito',
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: strong,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(size: 28, color: selected ? primary : body);
+        }),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.black;
+          return null;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return primary;
+          return null;
+        }),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: surface,
+        contentTextStyle: TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+          color: strong,
+        ),
+      ),
+    );
+  }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Ajustes que afectan a toda la app (RF21, RF22, RF23).
+/// Ajustes que afectan a toda la app (RF21, RF22, RF23, Modo Oscuro).
 class AppSettings {
   const AppSettings({
     this.textScale = 1.0,
@@ -9,6 +9,7 @@ class AppSettings {
     this.voice = true,
     this.biometrics = false,
     this.alarmVolume = 0.8,
+    this.darkMode = false,
   });
 
   final double textScale;
@@ -16,6 +17,7 @@ class AppSettings {
   final bool voice;
   final bool biometrics;
   final double alarmVolume;
+  final bool darkMode;
 
   AppSettings copyWith({
     double? textScale,
@@ -23,6 +25,7 @@ class AppSettings {
     bool? voice,
     bool? biometrics,
     double? alarmVolume,
+    bool? darkMode,
   }) {
     return AppSettings(
       textScale: textScale ?? this.textScale,
@@ -30,6 +33,7 @@ class AppSettings {
       voice: voice ?? this.voice,
       biometrics: biometrics ?? this.biometrics,
       alarmVolume: alarmVolume ?? this.alarmVolume,
+      darkMode: darkMode ?? this.darkMode,
     );
   }
 }
@@ -40,6 +44,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kVoice = 'settings_voice';
   static const _kBiometrics = 'settings_biometrics';
   static const _kAlarmVolume = 'settings_alarm_volume';
+  static const _kDarkMode = 'settings_dark_mode';
 
   SharedPreferences? _prefs;
   bool _hydrating = false;
@@ -68,6 +73,7 @@ class SettingsController extends Notifier<AppSettings> {
         alarmVolume: (prefs.getDouble(_kAlarmVolume) ?? 0.8)
             .clamp(0.0, 1.0)
             .toDouble(),
+        darkMode: prefs.getBool(_kDarkMode) ?? false,
       );
     } catch (_) {
       // Si el almacenamiento no responde, se usan los valores por defecto.
@@ -91,6 +97,7 @@ class SettingsController extends Notifier<AppSettings> {
       await prefs.setBool(_kVoice, state.voice);
       await prefs.setBool(_kBiometrics, state.biometrics);
       await prefs.setDouble(_kAlarmVolume, state.alarmVolume);
+      await prefs.setBool(_kDarkMode, state.darkMode);
     } catch (_) {
       // La app sigue funcionando aunque no se pueda guardar el ajuste.
     }
@@ -114,6 +121,8 @@ class SettingsController extends Notifier<AppSettings> {
 
   void setAlarmVolume(double value) =>
       _change(state.copyWith(alarmVolume: value.clamp(0.0, 1.0).toDouble()));
+
+  void setDarkMode(bool value) => _change(state.copyWith(darkMode: value));
 }
 
 final settingsProvider = NotifierProvider<SettingsController, AppSettings>(

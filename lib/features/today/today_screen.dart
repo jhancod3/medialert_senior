@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/tts_service.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../data/health_data_controller.dart';
 import '../../data/models.dart';
@@ -67,6 +69,25 @@ class _TodayContent extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SecondaryButton(
+          label: '🔊 Leer recordatorios de hoy en voz alta',
+          onPressed: () {
+            final sb = StringBuffer();
+            if (proximaToma != null) {
+              sb.write('Su próxima medicina es ${proximaToma.medicinaNombre}, dosis ${proximaToma.medicinaDosis}, programada para las ${proximaToma.horaLabel}. ');
+            } else {
+              sb.write('No tiene tomas pendientes para el día de hoy. ');
+            }
+            if (proximaCita != null) {
+              sb.write('Su próxima cita es de ${proximaCita.especialidad} en ${proximaCita.lugar} el ${proximaCita.fechaLabel} a las ${proximaCita.horaLabel}.');
+            } else {
+              sb.write('No tiene citas próximas.');
+            }
+            final voiceEnabled = ref.read(settingsProvider).voice;
+            ref.read(ttsServiceProvider).speak(sb.toString(), voiceEnabled: voiceEnabled);
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
         if (proximaToma != null)
           _NextMedicineCard(toma: proximaToma)
         else if (snapshot.medicinasActivas.isEmpty)

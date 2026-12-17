@@ -20,6 +20,8 @@ class MediAlertApp extends ConsumerWidget {
       supportedLocales: const [Locale('es')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: AppTheme.build(highContrast: settings.highContrast),
+      darkTheme: AppTheme.buildDark(highContrast: settings.highContrast),
+      themeMode: settings.darkMode ? ThemeMode.dark : ThemeMode.light,
       routerConfig: router,
       builder: (context, child) {
         final media = MediaQuery.of(context);

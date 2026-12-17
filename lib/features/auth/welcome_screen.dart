@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/settings/settings_controller.dart';
+import '../../core/utils/tts_service.dart';
 
 // Paleta propia de la bienvenida. Se mantiene local para no alterar el tema
 // del resto de la aplicación.
@@ -36,11 +38,16 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   void _toggleAccepted() => setState(() => _accepted = !_accepted);
 
   void _readAloud() {
+    final voiceEnabled = ref.read(settingsProvider).voice;
+    ref.read(ttsServiceProvider).speak(
+      'Bienvenido a MediAlert Senior. Aplicación de agenda médica y recordatorio de medicamentos para el adulto mayor. Por favor, lea y acepte el consentimiento para continuar.',
+      voiceEnabled: voiceEnabled,
+    );
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
-          content: Text('La lectura en voz alta se activará con la alarma.'),
+          content: Text('Leyendo en voz alta...'),
         ),
       );
   }

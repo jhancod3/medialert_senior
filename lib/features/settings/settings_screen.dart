@@ -99,6 +99,20 @@ class SettingsScreen extends ConsumerWidget {
                   const Divider(height: 1),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
+                    value: settings.darkMode,
+                    onChanged: controller.setDarkMode,
+                    title: Text(
+                      'Modo oscuro',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    subtitle: Text(
+                      'Colores oscuros para ambientes con poca luz',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
                     value: settings.voice,
                     onChanged: controller.setVoice,
                     title: Text(
