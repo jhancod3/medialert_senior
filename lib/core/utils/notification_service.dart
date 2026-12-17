@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -11,6 +13,17 @@ class NotificationService {
     if (_isInitialized) return;
 
     tz.initializeTimeZones();
+    try {
+      final String timeZoneName = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
+    } catch (e) {
+      debugPrint('Error getting local timezone: $e');
+      try {
+        tz.setLocalLocation(tz.getLocation('America/Lima'));
+      } catch (_) {
+        tz.setLocalLocation(tz.UTC);
+      }
+    }
 
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidSettings);
@@ -48,9 +61,13 @@ class NotificationService {
     try {
       await init();
 
-      if (scheduledDate.isBefore(DateTime.now())) return;
+      if (scheduledDate.isBefore(DateTime.now())) {
+        debugPrint('Scheduled date is in the past: $scheduledDate');
+        return;
+      }
 
       final tzDateTime = tz.TZDateTime.from(scheduledDate, tz.local);
+      debugPrint('Scheduling alarm id $id at $tzDateTime (local)');
 
       const androidDetails = AndroidNotificationDetails(
         'medialert_alarms_channel',
@@ -75,8 +92,8 @@ class NotificationService {
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
-    } catch (_) {
-      // Fallback si el dispositivo no permite alarmas exactas o error de programación
+    } catch (e) {
+      debugPrint('Error scheduling alarm id $id: $e');
     }
   }
 
@@ -84,14 +101,18 @@ class NotificationService {
     try {
       await init();
       await _localNotifications.cancel(id);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Error cancelling alarm id $id: $e');
+    }
   }
 
   Future<void> cancelAll() async {
     try {
       await init();
       await _localNotifications.cancelAll();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Error cancelling all alarms: $e');
+    }
   }
 }
 
