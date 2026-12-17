@@ -53,6 +53,13 @@ class Toma {
 
   String get horaLabel => AppFormat.time12FromKey(hora);
 
+  DateTime get fechaHora {
+    final parts = hora.split(':');
+    final h = int.parse(parts[0]);
+    final m = int.parse(parts[1]);
+    return DateTime(fecha.year, fecha.month, fecha.day, h, m);
+  }
+
   String get fechaLabel => AppFormat.dateLong(fecha);
 
   Toma copyWith({

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/formatters.dart';
+import '../core/utils/notification_service.dart';
 import 'medi_repository.dart';
 import 'models.dart';
 
@@ -102,6 +103,44 @@ class HealthDataController extends AsyncNotifier<HealthSnapshot> {
     final citas = await _repo.getCitas();
     final medicinas = await _repo.getMedicinas();
     final historial = await _repo.getHistorial(days: 14);
+
+    // Programar alarmas y notificaciones locales para tomas y citas
+    try {
+      final notificationService = ref.read(notificationServiceProvider);
+      for (final toma in tomasHoy) {
+        if (toma.pendiente && toma.fechaHora.isAfter(DateTime.now())) {
+          await notificationService.scheduleAlarm(
+            id: toma.id,
+            title: 'Hora de su medicina: ${toma.medicinaNombre}',
+            body: 'Dosis: ${toma.medicinaDosis}. ¡No olvide tomarla!',
+            scheduledDate: toma.fechaHora,
+          );
+        }
+      }
+
+      final citasProximas = citas.where((c) => !c.pasada).toList();
+      for (final cita in citasProximas) {
+        final time24 = cita.fechaHora.subtract(const Duration(hours: 24));
+        if (time24.isAfter(DateTime.now())) {
+          await notificationService.scheduleAlarm(
+            id: 10000 + cita.id,
+            title: 'Recordatorio de cita médica',
+            body: 'Mañana tiene cita de ${cita.especialidad} en ${cita.lugar} a las ${cita.horaLabel}.',
+            scheduledDate: time24,
+          );
+        }
+        final time2 = cita.fechaHora.subtract(const Duration(hours: 2));
+        if (time2.isAfter(DateTime.now())) {
+          await notificationService.scheduleAlarm(
+            id: 20000 + cita.id,
+            title: 'Cita médica próxima',
+            body: 'En 2 horas tiene cita de ${cita.especialidad} en ${cita.lugar}.',
+            scheduledDate: time2,
+          );
+        }
+      }
+    } catch (_) {}
+
     return HealthSnapshot(
       citas: citas,
       medicinas: medicinas,
@@ -146,11 +185,13 @@ class HealthDataController extends AsyncNotifier<HealthSnapshot> {
 
   Future<void> marcarTomada(int id) async {
     await _repo.setTomaEstado(id, TomaEstado.tomada);
+    await ref.read(notificationServiceProvider).cancelAlarm(id);
     await _refresh();
   }
 
   Future<void> omitirToma(int id) async {
     await _repo.setTomaEstado(id, TomaEstado.omitida);
+    await ref.read(notificationServiceProvider).cancelAlarm(id);
     await _refresh();
   }
 
@@ -164,6 +205,7 @@ class HealthDataController extends AsyncNotifier<HealthSnapshot> {
 
   Future<void> clearAll() async {
     await _repo.clearAll();
+    await ref.read(notificationServiceProvider).cancelAll();
     await _refresh();
   }
 }
