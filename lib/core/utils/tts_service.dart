@@ -9,7 +9,7 @@ class TtsService {
     if (_isInitialized) return;
     try {
       await _tts.setLanguage('es-ES');
-      await _tts.setSpeechRate(0.85); // Pausado y claro para adultos mayores
+      await _tts.setSpeechRate(0.45); // Velocidad intermedia y pausada para adultos mayores
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
       _isInitialized = true;
