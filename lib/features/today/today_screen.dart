@@ -12,6 +12,7 @@ import '../../data/health_data_controller.dart';
 import '../../data/models.dart';
 import '../appointments/appointment_form.dart';
 import '../medicines/medicine_form.dart';
+import 'alarm_dialog.dart';
 
 /// Pantalla 03: «Hoy». Responde a «consultar recordatorio» sin ningún toque.
 class TodayScreen extends ConsumerWidget {
@@ -240,6 +241,11 @@ class _NextMedicineCard extends ConsumerWidget {
             icon: pospuestaLabel == null ? Icons.schedule : Icons.snooze,
           ),
           const SizedBox(height: 16),
+          SecondaryButton(
+            label: '🔔 Alarma a pantalla completa (RF14)',
+            onPressed: () => showFullScreenAlarmDialog(context, toma: toma),
+          ),
+          const SizedBox(height: 8),
           PrimaryButton(
             label: 'Ya la tomé',
             icon: Icons.check,

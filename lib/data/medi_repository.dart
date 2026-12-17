@@ -201,6 +201,7 @@ class SqliteMediRepository implements MediRepository {
             'fecha': dayKey,
             'hora': hora,
             'estado': TomaEstado.pendiente.name,
+            'foto_path': medicina.fotoPath,
           }, conflictAlgorithm: ConflictAlgorithm.ignore);
         }
       }

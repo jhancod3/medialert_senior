@@ -12,12 +12,6 @@ TomaEstado tomaEstadoFromDb(Object? value) {
   );
 }
 
-DateTime? _dateFromMilliseconds(Object? value) {
-  if (value == null) return null;
-  final millis = (value as num).toInt();
-  return DateTime.fromMillisecondsSinceEpoch(millis);
-}
-
 /// Una toma concreta de una medicina, en un día y a una hora.
 class Toma {
   const Toma({
@@ -30,6 +24,7 @@ class Toma {
     required this.estado,
     this.registradaEn,
     this.pospuestaHasta,
+    this.fotoPath,
   });
 
   final int id;
@@ -43,6 +38,7 @@ class Toma {
   final TomaEstado estado;
   final DateTime? registradaEn;
   final DateTime? pospuestaHasta;
+  final String? fotoPath;
 
   bool get pendiente => estado == TomaEstado.pendiente;
 
@@ -72,6 +68,7 @@ class Toma {
     TomaEstado? estado,
     DateTime? registradaEn,
     DateTime? pospuestaHasta,
+    String? fotoPath,
     bool clearRegistradaEn = false,
     bool clearPospuestaHasta = false,
   }) {
@@ -89,6 +86,7 @@ class Toma {
       pospuestaHasta: clearPospuestaHasta
           ? null
           : (pospuestaHasta ?? this.pospuestaHasta),
+      fotoPath: fotoPath ?? this.fotoPath,
     );
   }
 
@@ -102,6 +100,7 @@ class Toma {
       'estado': estado.name,
       'registrada_en': registradaEn?.millisecondsSinceEpoch,
       'pospuesta_hasta': pospuestaHasta?.millisecondsSinceEpoch,
+      'foto_path': fotoPath,
     };
   }
 
@@ -114,8 +113,13 @@ class Toma {
       fecha: AppFormat.dateFromKey(map['fecha'] as String? ?? ''),
       hora: map['hora'] as String? ?? '08:00',
       estado: tomaEstadoFromDb(map['estado']),
-      registradaEn: _dateFromMilliseconds(map['registrada_en']),
-      pospuestaHasta: _dateFromMilliseconds(map['pospuesta_hasta']),
+      registradaEn: (map['registrada_en'] as num?) != null
+          ? DateTime.fromMillisecondsSinceEpoch((map['registrada_en'] as num).toInt())
+          : null,
+      pospuestaHasta: (map['pospuesta_hasta'] as num?) != null
+          ? DateTime.fromMillisecondsSinceEpoch((map['pospuesta_hasta'] as num).toInt())
+          : null,
+      fotoPath: map['foto_path'] as String?,
     );
   }
 }
@@ -188,6 +192,7 @@ class Medicina {
     required this.horarios,
     required this.fechaFin,
     this.indicadoPor = '',
+    this.fotoPath,
   });
 
   final int id;
@@ -200,6 +205,7 @@ class Medicina {
   /// Último día en que corresponde tomar la medicina.
   final DateTime fechaFin;
   final String indicadoPor;
+  final String? fotoPath;
 
   bool get activa =>
       !AppFormat.dayOnly(fechaFin).isBefore(AppFormat.dayOnly(DateTime.now()));
@@ -228,6 +234,7 @@ class Medicina {
     List<String>? horarios,
     DateTime? fechaFin,
     String? indicadoPor,
+    String? fotoPath,
   }) {
     return Medicina(
       id: id ?? this.id,
@@ -236,6 +243,7 @@ class Medicina {
       horarios: horarios ?? this.horarios,
       fechaFin: fechaFin ?? this.fechaFin,
       indicadoPor: indicadoPor ?? this.indicadoPor,
+      fotoPath: fotoPath ?? this.fotoPath,
     );
   }
 
@@ -246,6 +254,7 @@ class Medicina {
       'horarios': horarios.join(','),
       'fecha_fin': fechaFin.millisecondsSinceEpoch,
       'indicado_por': indicadoPor,
+      'foto_path': fotoPath,
     };
   }
 
@@ -263,6 +272,7 @@ class Medicina {
       horarios: horarios,
       fechaFin: DateTime.fromMillisecondsSinceEpoch(millis),
       indicadoPor: map['indicado_por'] as String? ?? '',
+      fotoPath: map['foto_path'] as String?,
     );
   }
 }

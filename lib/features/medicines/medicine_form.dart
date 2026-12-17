@@ -38,6 +38,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
   late final TextEditingController _duracion;
   late List<TimeOfDay> _horarios;
   bool _saving = false;
+  String? _fotoPath;
 
   bool get _editing => widget.medicina != null;
 
@@ -48,6 +49,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
     _nombre = TextEditingController(text: medicina?.nombre ?? '');
     _dosis = TextEditingController(text: medicina?.dosis ?? '');
     _indicadoPor = TextEditingController(text: medicina?.indicadoPor ?? '');
+    _fotoPath = medicina?.fotoPath ?? 'assets/images/app_logo.png';
 
     _horarios = (medicina?.horarios ?? const ['08:00'])
         .map(AppFormat.timeFromKey)
@@ -121,6 +123,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
       horarios: horarios,
       fechaFin: today.add(Duration(days: dias)),
       indicadoPor: _indicadoPor.text.trim(),
+      fotoPath: _fotoPath,
     );
 
     setState(() => _saving = true);
@@ -245,6 +248,46 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
                   hintText: 'Ejemplo: Dr. Vargas',
                   prefixIcon: Icon(Icons.person_outline),
                 ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Fotografía del medicamento (RF12)', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                'Asocie una foto de la caja o pastilla para reconocerla en la alarma.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 70,
+                      height: 70,
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      child: Image.asset(
+                        _fotoPath ?? 'assets/images/app_logo.png',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Icon(Icons.medication, size: 36),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _fotoPath = (_fotoPath == 'assets/images/app_logo.png')
+                              ? 'assets/images/medicinas_tab.png'
+                              : 'assets/images/app_logo.png';
+                        });
+                        _showMessage('Foto del medicamento actualizada.');
+                      },
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: const Text('Cambiar foto'),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(

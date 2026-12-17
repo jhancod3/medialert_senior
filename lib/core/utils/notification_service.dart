@@ -55,13 +55,11 @@ class NotificationService {
   Future<void> requestPermissions() async {
     try {
       await init();
-      final androidPlugin = _localNotifications
+      final android = _localNotifications
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      
-      if (androidPlugin != null) {
-        await androidPlugin.requestNotificationsPermission();
-        await androidPlugin.requestExactAlarmsPermission();
-      }
+      await android?.requestNotificationsPermission();
+      final canExact = await android?.canScheduleExactNotifications() ?? false;
+      if (!canExact) await android?.requestExactAlarmsPermission();
     } catch (e) {
       debugPrint('Error requesting permissions: $e');
     }
@@ -75,15 +73,20 @@ class NotificationService {
   }) async {
     try {
       await init();
-      await requestPermissions();
+      // OJO: aquí ya NO se llama a requestPermissions().
+      // Los permisos se piden una sola vez (main.dart y botón de prueba).
 
       if (scheduledDate.isBefore(DateTime.now())) {
         debugPrint('Scheduled date is in the past: $scheduledDate');
         return;
       }
 
+      final android = _localNotifications
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      final canExact = await android?.canScheduleExactNotifications() ?? false;
+
       final tzDateTime = tz.TZDateTime.from(scheduledDate, tz.local);
-      debugPrint('Scheduling alarm id $id at $tzDateTime (local)');
+      debugPrint('Scheduling alarm id $id at $tzDateTime (local), exact: $canExact');
 
       const androidDetails = AndroidNotificationDetails(
         'medialert_alarms_channel',
@@ -104,9 +107,11 @@ class NotificationService {
         body,
         tzDateTime,
         details,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        androidScheduleMode: canExact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
+        UILocalNotificationDateInterpretation.absoluteTime,
       );
     } catch (e) {
       debugPrint('Error scheduling alarm id $id: $e');
@@ -117,12 +122,13 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
-    final testTime = DateTime.now().add(const Duration(seconds: 5));
+    // Primero los permisos; la hora se calcula DESPUÉS para que no quede en el pasado.
+    await requestPermissions();
     await scheduleAlarm(
       id: 999999,
       title: title,
       body: body,
-      scheduledDate: testTime,
+      scheduledDate: DateTime.now().add(const Duration(seconds: 5)),
     );
   }
 

@@ -2,15 +2,13 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 /// Base de datos local de MediAlert Senior.
-///
-/// Todo se queda en el teléfono. No hay servidores ni cuentas en la nube.
 class AppDatabase {
   AppDatabase._();
 
   static final AppDatabase instance = AppDatabase._();
 
   static const fileName = 'medialert_senior.db';
-  static const version = 1;
+  static const version = 2;
 
   Database? _database;
 
@@ -23,6 +21,7 @@ class AppDatabase {
       path,
       version: version,
       onCreate: _create,
+      onUpgrade: _upgrade,
     );
     _database = opened;
     return opened;
@@ -46,7 +45,8 @@ class AppDatabase {
         dosis TEXT NOT NULL,
         horarios TEXT NOT NULL,
         fecha_fin INTEGER NOT NULL,
-        indicado_por TEXT NOT NULL DEFAULT ''
+        indicado_por TEXT NOT NULL DEFAULT '',
+        foto_path TEXT
       )
     ''');
 
@@ -61,6 +61,7 @@ class AppDatabase {
         estado TEXT NOT NULL,
         registrada_en INTEGER,
         pospuesta_hasta INTEGER,
+        foto_path TEXT,
         UNIQUE(medicina_id, fecha, hora)
       )
     ''');
@@ -74,6 +75,17 @@ class AppDatabase {
         valor TEXT NOT NULL
       )
     ''');
+  }
+
+  Future<void> _upgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      try {
+        await db.execute('ALTER TABLE medicinas ADD COLUMN foto_path TEXT');
+      } catch (_) {}
+      try {
+        await db.execute('ALTER TABLE tomas ADD COLUMN foto_path TEXT');
+      } catch (_) {}
+    }
   }
 
   /// Se usa en pruebas y al cerrar la aplicación.
