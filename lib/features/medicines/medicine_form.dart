@@ -39,6 +39,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
   late List<TimeOfDay> _horarios;
   bool _saving = false;
   String? _fotoPath;
+  late DateTime _fechaInicio;
 
   bool get _editing => widget.medicina != null;
 
@@ -50,6 +51,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
     _dosis = TextEditingController(text: medicina?.dosis ?? '');
     _indicadoPor = TextEditingController(text: medicina?.indicadoPor ?? '');
     _fotoPath = medicina?.fotoPath ?? 'assets/images/app_logo.png';
+    _fechaInicio = AppFormat.dayOnly(medicina?.fechaInicio ?? DateTime.now());
 
     _horarios = (medicina?.horarios ?? const ['08:00'])
         .map(AppFormat.timeFromKey)
@@ -69,6 +71,21 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
     _indicadoPor.dispose();
     _duracion.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickFechaInicio() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _fechaInicio,
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+      helpText: 'Elija la fecha de inicio del tratamiento',
+      cancelText: 'Cancelar',
+      confirmText: 'Aceptar',
+    );
+    if (picked != null && mounted) {
+      setState(() => _fechaInicio = AppFormat.dayOnly(picked));
+    }
   }
 
   Future<void> _pickTime(int index) async {
@@ -115,13 +132,13 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
     }
 
     final horarios = _horarios.map(AppFormat.timeKey).toSet().toList()..sort();
-    final today = AppFormat.dayOnly(DateTime.now());
     final medicina = Medicina(
       id: widget.medicina?.id ?? 0,
       nombre: _nombre.text.trim(),
       dosis: _dosis.text.trim(),
       horarios: horarios,
-      fechaFin: today.add(Duration(days: dias)),
+      fechaInicio: _fechaInicio,
+      fechaFin: _fechaInicio.add(Duration(days: dias)),
       indicadoPor: _indicadoPor.text.trim(),
       fotoPath: _fotoPath,
     );
@@ -288,6 +305,17 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Fecha de inicio del tratamiento (RF09)', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  alignment: Alignment.centerLeft,
+                ),
+                onPressed: _saving ? null : _pickFechaInicio,
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: Text('Inicia: ${AppFormat.dateLong(_fechaInicio)}'),
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(

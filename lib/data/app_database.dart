@@ -8,7 +8,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const fileName = 'medialert_senior.db';
-  static const version = 2;
+  static const version = 3;
 
   Database? _database;
 
@@ -44,6 +44,7 @@ class AppDatabase {
         nombre TEXT NOT NULL,
         dosis TEXT NOT NULL,
         horarios TEXT NOT NULL,
+        fecha_inicio INTEGER,
         fecha_fin INTEGER NOT NULL,
         indicado_por TEXT NOT NULL DEFAULT '',
         foto_path TEXT
@@ -84,6 +85,11 @@ class AppDatabase {
       } catch (_) {}
       try {
         await db.execute('ALTER TABLE tomas ADD COLUMN foto_path TEXT');
+      } catch (_) {}
+    }
+    if (oldVersion < 3) {
+      try {
+        await db.execute('ALTER TABLE medicinas ADD COLUMN fecha_inicio INTEGER');
       } catch (_) {}
     }
   }

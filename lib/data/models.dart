@@ -185,15 +185,16 @@ class Cita {
 
 /// Un tratamiento activo o terminado.
 class Medicina {
-  const Medicina({
+  Medicina({
     this.id = 0,
     required this.nombre,
     required this.dosis,
     required this.horarios,
+    DateTime? fechaInicio,
     required this.fechaFin,
     this.indicadoPor = '',
     this.fotoPath,
-  });
+  }) : fechaInicio = fechaInicio ?? DateTime.now();
 
   final int id;
   final String nombre;
@@ -201,6 +202,9 @@ class Medicina {
 
   /// Horarios en formato de 24 horas, «HH:mm».
   final List<String> horarios;
+
+  /// Fecha de inicio del tratamiento (RF09).
+  final DateTime fechaInicio;
 
   /// Último día en que corresponde tomar la medicina.
   final DateTime fechaFin;
@@ -217,6 +221,8 @@ class Medicina {
 
   String get horariosLabel => AppFormat.scheduleLabel(horarios);
 
+  String get fechaInicioLabel => AppFormat.dateLong(fechaInicio);
+
   String get fechaFinLabel => AppFormat.dateLong(fechaFin);
 
   String get estadoLabel {
@@ -232,6 +238,7 @@ class Medicina {
     String? nombre,
     String? dosis,
     List<String>? horarios,
+    DateTime? fechaInicio,
     DateTime? fechaFin,
     String? indicadoPor,
     String? fotoPath,
@@ -241,6 +248,7 @@ class Medicina {
       nombre: nombre ?? this.nombre,
       dosis: dosis ?? this.dosis,
       horarios: horarios ?? this.horarios,
+      fechaInicio: fechaInicio ?? this.fechaInicio,
       fechaFin: fechaFin ?? this.fechaFin,
       indicadoPor: indicadoPor ?? this.indicadoPor,
       fotoPath: fotoPath ?? this.fotoPath,
@@ -252,6 +260,7 @@ class Medicina {
       'nombre': nombre,
       'dosis': dosis,
       'horarios': horarios.join(','),
+      'fecha_inicio': fechaInicio.millisecondsSinceEpoch,
       'fecha_fin': fechaFin.millisecondsSinceEpoch,
       'indicado_por': indicadoPor,
       'foto_path': fotoPath,
@@ -259,7 +268,8 @@ class Medicina {
   }
 
   factory Medicina.fromMap(Map<String, Object?> map) {
-    final millis = (map['fecha_fin'] as num?)?.toInt() ?? 0;
+    final millisFin = (map['fecha_fin'] as num?)?.toInt() ?? 0;
+    final millisInicio = (map['fecha_inicio'] as num?)?.toInt() ?? millisFin;
     final horarios = (map['horarios'] as String? ?? '')
         .split(',')
         .where((hora) => hora.trim().isNotEmpty)
@@ -270,7 +280,12 @@ class Medicina {
       nombre: map['nombre'] as String? ?? '',
       dosis: map['dosis'] as String? ?? '',
       horarios: horarios,
-      fechaFin: DateTime.fromMillisecondsSinceEpoch(millis),
+      fechaInicio: millisInicio > 0
+          ? DateTime.fromMillisecondsSinceEpoch(millisInicio)
+          : DateTime.now(),
+      fechaFin: millisFin > 0
+          ? DateTime.fromMillisecondsSinceEpoch(millisFin)
+          : DateTime.now(),
       indicadoPor: map['indicado_por'] as String? ?? '',
       fotoPath: map['foto_path'] as String?,
     );
